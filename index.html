@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>جدول التمارين الأسبوعي</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Tajawal', sans-serif;
+    background: #080d14;
+    color: #fff;
+    min-height: 100vh;
+    padding: 20px 14px 40px;
+  }
+
+  .header {
+    text-align: center;
+    margin-bottom: 24px;
+    padding: 22px 20px;
+    background: linear-gradient(135deg, #0f1f35, #0a1628);
+    border-radius: 24px;
+    border: 1px solid #1e3a5f;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -50px; left: 50%;
+    transform: translateX(-50%);
+    width: 220px; height: 220px;
+    background: radial-gradient(circle, #f97316, transparent 70%);
+    opacity: 0.07;
+    pointer-events: none;
+  }
+
+  .badge {
+    display: inline-block;
+    background: linear-gradient(135deg, #f97316, #fcd34d);
+    color: #000;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 4px 14px;
+    border-radius: 20px;
+    margin-bottom: 10px;
+  }
+
+  .header h1 {
+    font-size: 24px;
+    font-weight: 900;
+    color: #fff;
+    margin-bottom: 5px;
+  }
+
+  .header p { color: #64748b; font-size: 12px; }
+
+  .stats {
+    display: flex;
+    justify-content: center;
+    gap: 28px;
+    margin-top: 14px;
+  }
+
+  .stat-val { font-size: 22px; font-weight: 900; color: #f97316; }
+  .stat-label { font-size: 11px; color: #64748b; }
+
+  /* Goals strip */
+  .goals {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+    justify-content: center;
+  }
+
+  .goal-tag {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 5px 12px;
+    border-radius: 20px;
+    border: 1px solid;
+  }
+
+  .g1 { background: #1a0a00; color: #f97316; border-color: #f97316; }
+  .g2 { background: #0d1a0a; color: #22c55e; border-color: #22c55e; }
+  .g3 { background: #0a0d1a; color: #6366f1; border-color: #6366f1; }
+  .g4 { background: #1a0a14; color: #ec4899; border-color: #ec4899; }
+
+  /* Day cards */
+  .day-card {
+    background: #0f1824;
+    border-radius: 20px;
+    margin-bottom: 14px;
+    border: 1px solid #1e2d3d;
+    overflow: hidden;
+  }
+
+  .day-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    cursor: pointer;
+  }
+
+  .day-left { display: flex; align-items: center; gap: 12px; }
+
+  .day-num {
+    width: 40px; height: 40px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; font-weight: 900;
+  }
+
+  .day-info h3 { font-size: 15px; font-weight: 800; }
+  .day-info p { font-size: 11px; color: #64748b; margin-top: 2px; }
+
+  .day-badge {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 10px;
+  }
+
+  .arrow {
+    color: #334155;
+    font-size: 18px;
+    transition: transform 0.3s;
+  }
+
+  .day-card.open .arrow { transform: rotate(180deg); }
+
+  .day-body {
+    display: none;
+    padding: 0 18px 16px;
+  }
+
+  .day-card.open .day-body { display: block; }
+
+  .section-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: #475569;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin: 12px 0 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: #1e2d3d;
+  }
+
+  .exercise-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 12px;
+    background: #131f2e;
+    border-radius: 12px;
+    margin-bottom: 6px;
+  }
+
+  .ex-left { display: flex; align-items: center; gap: 10px; }
+
+  .ex-icon {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px;
+  }
+
+  .ex-name { font-size: 13px; font-weight: 700; color: #e2e8f0; }
+  .ex-note { font-size: 10px; color: #475569; margin-top: 1px; }
+
+  .ex-sets {
+    font-size: 12px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 8px;
+    white-space: nowrap;
+  }
+
+  .warm-row {
+    background: #0f1a0a;
+    border: 1px solid #14532d;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    margin-bottom: 6px;
+    font-size: 12px;
+    color: #86efac;
+  }
+
+  .rest-card {
+    background: linear-gradient(135deg, #0f1824, #131f2e);
+    border: 1px dashed #1e3a5f;
+    border-radius: 20px;
+    margin-bottom: 14px;
+    padding: 20px;
+    text-align: center;
+  }
+
+  .rest-icon { font-size: 32px; margin-bottom: 8px; }
+  .rest-card h3 { font-size: 16px; font-weight: 800; color: #60a5fa; }
+  .rest-card p { font-size: 12px; color: #475569; margin-top: 4px; }
+
+  .tip-box {
+    background: #1a1000;
+    border: 1px solid #78350f;
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin-top: 10px;
+    font-size: 12px;
+    color: #fcd34d;
+    line-height: 1.7;
+  }
+
+  .tip-box strong { display: block; margin-bottom: 4px; font-size: 13px; }
+
+  /* Colors per day */
+  .d1 .day-num { background: #1a0f00; color: #f97316; }
+  .d1 .day-info h3 { color: #f97316; }
+  .d1 .day-badge { background: #1a0f00; color: #f97316; }
+  .d1 .ex-sets { background: #1a0f00; color: #f97316; }
+  .d1 .ex-icon { background: #1a0f00; }
+
+  .d2 .day-num { background: #0a1200; color: #22c55e; }
+  .d2 .day-info h3 { color: #22c55e; }
+  .d2 .day-badge { background: #0a1200; color: #22c55e; }
+  .d2 .ex-sets { background: #0a1200; color: #22c55e; }
+  .d2 .ex-icon { background: #0a1200; }
+
+  .d3 .day-num { background: #0a0d1a; color: #6366f1; }
+  .d3 .day-info h3 { color: #6366f1; }
+  .d3 .day-badge { background: #0a0d1a; color: #6366f1; }
+  .d3 .ex-sets { background: #0a0d1a; color: #6366f1; }
+  .d3 .ex-icon { background: #0a0d1a; }
+
+  .d4 .day-num { background: #1a0a14; color: #ec4899; }
+  .d4 .day-info h3 { color: #ec4899; }
+  .d4 .day-badge { background: #1a0a14; color: #ec4899; }
+  .d4 .ex-sets { background: #1a0a14; color: #ec4899; }
+  .d4 .ex-icon { background: #1a0a14; }
+
+  .d5 .day-num { background: #001a1a; color: #06b6d4; }
+  .d5 .day-info h3 { color: #06b6d4; }
+  .d5 .day-badge { background: #001a1a; color: #06b6d4; }
+  .d5 .ex-sets { background: #001a1a; color: #06b6d4; }
+  .d5 .ex-icon { background: #001a1a; }
+
+  .week-note {
+    background: #0f1824;
+    border: 1px solid #1e2d3d;
+    border-radius: 18px;
+    padding: 16px 18px;
+    margin-top: 8px;
+  }
+
+  .week-note h3 {
+    font-size: 14px;
+    font-weight: 800;
+    color: #fcd34d;
+    margin-bottom: 10px;
+  }
+
+  .note-item {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    font-size: 12px;
+    color: #94a3b8;
+    margin-bottom: 7px;
+    line-height: 1.6;
+  }
+
+  .note-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: #fcd34d;
+    margin-top: 5px;
+    flex-shrink: 0;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="badge">مخصص لك</div>
+  <h1>جدولك الأسبوعي 💪</h1>
+  <p>٥ أيام تمرين — أكثر من ساعة — مبتدئ/متوسط</p>
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-val">٥</div>
+      <div class="stat-label">أيام</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val">٦٠+</div>
+      <div class="stat-label">دقيقة</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val">٢</div>
+      <div class="stat-label">راحة</div>
+    </div>
+  </div>
+</div>
+
+<div class="goals">
+  <span class="goal-tag g1">🔥 بطن سفلية</span>
+  <span class="goal-tag g2">🍑 قلوتس</span>
+  <span class="goal-tag g3">✂️ أفخاذ</span>
+  <span class="goal-tag g4">💓 لياقة</span>
+</div>
+
+<!-- DAY 1 -->
+<div class="day-card d1 open">
+  <div class="day-header" onclick="toggle(this)">
+    <div class="day-left">
+      <div class="day-num">١</div>
+      <div class="day-info">
+        <h3>الأحد — بطن سفلية + Core</h3>
+        <p>التركيز الأساسي لهدفك</p>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <span class="day-badge">٦٠ د</span>
+      <span class="arrow">▾</span>
+    </div>
+  </div>
+  <div class="day-body">
+    <div class="warm-row">🔥 إحماء — مشي سريع على التريدميل ١٠ دقائق</div>
+
+    <div class="section-title">تمارين البطن السفلية</div>
+    <div class="exercise-row">
+      <div class="ex-left">
+        <div class="ex-icon">🦵</div>
+        <div><div class="ex-name">Pelvic Tilt</div><div class="ex-note">إمالة الحوض — ابدي دايماً بهذا</div></div>
+      </div>
+      <span class="ex-sets">٣ × ١٥</span>
+    </div>
+    <div class="exercise-row">
+      <div class="ex-left">
+        <div class="ex-icon">🐛</div>
+        <div><div class="ex-name">Dead Bug</div><div class="ex-note">الخنفساء الميتة</div></div>
+      </div>
+      <span class="ex-sets">٣ × ١٠</span>
+    </div>
+    <div class="exercise-row">
+      <div class="ex-left">
+        <div class="ex-icon">🔄</div>
+        <div><div class="ex-name">Reverse Crunch</div><div class="ex-note">كرانش عكسي — انزلي ببطء</div></div>
+      </div>
+      <span class="ex-sets">٣ × ١٢</span>
+    </div>
+    <div class="exercise-row">
+      <div class="ex-left">
+        <div class="ex-icon">⬆️</div>
+        <div><div class="ex-name">Leg Raises</div><div class="ex-note">رفع الأرجل — ظهرك ملاصق للأرض</div></div>
+      </div>
+      <span class="ex-sets">٣ × ١٠</span>
+    </div>
+
+    <div class="section-title">Core عام</div>
+    <div class="exercise-row">
+      <div class="ex-left">
+        <div class="ex-icon">⏱️</div>
+        <div><div class="ex-name">Plank</div><div class="ex-note">بلانك — ابدي بـ٢٠ ثانية وزيدي تدريجياً</div></div>
+      </div>
+      <span class="ex-sets">٣ × ٣٠ث</span>
+    </div>
+    <div class="exercise-row">
+      <div class="ex-left">
+        <div class="ex-icon">🌊</div>
+        <div><div class="ex-name">Mountain Climbers</div><div class="ex-note">تسلق الجبل — يرفع نبضك</div></div>
+      </div>
+      <span class="ex-sets">٣ × ٢٠</span>
+    </div>
+
+    <div class="section-title">كارديو</div>
+    <div class="exercise-row">
+      <div class="ex-left">
+        <div class="ex-icon">🚴</div>
+        <div><div class="ex-name">Stationary Bike</div><div class="ex-note">دراجة ثابتة متوسطة السرعة</div></div>
+      </div>
+      <span class="ex-sets">٢٠ د</span>
+    </div>
+    <div class="tip-box">
+      <strong>💡 نصيحة اليوم</strong>
+      ركزي على الإحساس بالعضلة مو على السرعة — البطء = نتيجة أفضل
+    </div>
+  </div>
+</div>
+
+<!-- DAY 2 -->
+<div class="day-card d2">
+  <div class="day-header" onclick="toggle(this)">
+    <div class="day-left">
+      <div class="day-num">٢</div>
+      <div class="day-info">
+        <h3>الاثنين — قلوتس + أرجل</h3>
+        <p>تنحيف الأفخاذ + بناء القلوتس</p>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <span class="day-badge">٦٥ د</span>
+      <span class="arrow">▾</span>
+    </div>
+  </div>
+  <div class="day-body">
+    <div class="warm-row">🔥 إحماء — Glute Bridges بدون وزن ١٥ تكرار × ٢</div>
+
+    <div class="section-title">قلوتس</div>
+    <div class="exercise-row">
+      <div class="ex-left">
+        <div class="ex-icon">🍑</div>
+        <div><div class="ex-name">Hip Thrust</div><div class="ex-note">أفضل تمرين للقلوتس — استخدمي البار أو الدمبل</div></div>
+      </div>
+      <span class="ex-sets">٤ × ١٢</span>
+    </div>
+    <div class="exercise-row">
+      <div class="ex-left">
+        <div class="ex-icon">🧎</div>
+        <div><div class="ex-name">Sumo Squat</div><div class="ex-note">سكوات واسع — يركز على الداخل والقلوتس</div></div>
+      </div>
+      <span class="ex-sets">٣ × ١٥</span>
+    </div>
+    <div class="exercise-row">
+      <div class="ex-left">
+        <div class="ex-icon">🦵</div>
+        <div><div class="ex-name">Donkey Kicks</div><div class="ex-note">ركلات الحمار — على الأرض أو الكابل</div></div>
+      </div>
+      <span class="ex-sets">٣ × ١٥</span>
+    </div>
+    <div class="exercise-row">
+      <div class="ex-left">
+        <div class="ex-icon">↔️</div>
+        <div><div class="ex-name">Cable Hip Abduction</div><div class="ex-note">فتح الرجل على الكابل</div></div>
+      </div>
+      <span class="ex-sets">٣ × ١٢</span>
+    </div>
+
+    <div class="section-title">تنحيف الأفخاذ</div>
+    <div class="exercise-row">
+      <div class="ex-left">
+        <div class="ex-icon">🏃</div>
+        <div><div class="ex-name">Leg Press</div><div class="ex-note">ماكينة ضغط الأرجل — وضع القدمين فوق</div></div>
+      </div>
+      <span class="ex-sets">٣ × ١٥</span>
+    </div>
+    <div class="exercise-row">
+      <div class="ex-left">
+        <div class="ex-icon">🦿</div>
+        <div><div class="ex-name">Inner Thigh Machine</div><div class="ex-note">ماكينة داخل الفخذ</div></div>
+      </div>
+      <span class="ex-sets">٣ × ١٥</span>
+    </div>
+
+    <div class="section-title">كارديو حرق دهون</div>
+    <div class="exercise-row">
+      <div class="ex-left">
+        <div class="ex-icon">🚶</div>
+        <div><div class="ex-name">Incline Treadmill</div><div class="ex-note">مشي بميل — أفضل لحرق دهون الأفخاذ</div></div>
+      </div>
+      <span class="ex-sets">٢٠ د</span>
+    </div>
+    <div class="tip-box">
+      <strong>💡 نصيحة اليوم</strong>
+      المشي بميل على التريدميل يحرق دهون الأفخاذ أكثر من الجري المستوي
+    </div>
+  </div>
+</div>
+
+<!-- DAY 3 -->
+<div class="day-card d3">
+  <div class="day-header" onclick="toggle(this)">
+    <div class="day-left">
+      <div class="day-num">٣</div>
+      <div class="day-info">
+        <h3>الثلاثاء — لياقة + بطن</h3>
+        <p>كارديو + تكرار بطن سفلية</p>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <span class="day-badge">٦٠ د</span>
+      <span class="arrow">▾</span>
+    </div>
+  </div>
+  <div class="day-body">
+    <div class="warm-row">🔥 إحماء — تمدد خفيف ٥ دقائق</div>
+
+    <div class="section-title">كارديو لياقة</div>
+    <div class="exercise-row">
+      <div class="ex-left">
+        <div class="ex-icon">🏃</div>
+        <div><div class="ex-name">Treadmill HIIT</div><div class="ex-note">٣٠ث جري سريع + ٣٠ث مشي — تكرر ١٥ مرة</div></div>
+      </div>
+      <span class="ex-sets">١٥ د</span>
+    </div>
+    <div class="exercise-row">
+      <div class="ex-left">
+        <div class="ex-icon">🚴</div>
+        <div><div class="ex-name">Rowing Machine</div><div class="ex-note">ماكينة التجديف — لياقة كاملة</div></div>
+      </div>
+      <span class="ex-sets">١٥ د</span>
+    </div>
+
+    <div class="section-title">بطن سفلية — جولة ثانية</div>
+    <div class="exercise-row">
+      <div class="ex-left">
+        <div class="ex-icon">🔄</div>
+        <div><div class="ex-name">Reverse Crunch</div><div class="ex-note">كرانش عكسي</div></div>
+      </div>
+      <span class="ex-sets">٤ × ١٢</span>
+    </div>
+    <div class="exercise-row">
+      <div class="ex-left">
+        <div class="ex-icon">⬆️</div>
+        <div><div class="ex-name">Hanging Knee Raises</div><div class="ex-note">رفع الركبتين على العارضة — لو موجودة</div></div>
+      </div>
+      <span class="ex-sets">٣ × ١٠</span>
+    </div>
+    <div class="exercise-row">
+      <div class="ex-left">
+        <div class="ex-icon">🌊</div>
+        <div><div class="ex-name">Flutter Kicks</div><div class="ex-note">ركل سريع بالرجلين — مثل السباحة</div></div>
+      </div>
+      <span class="ex-sets">٣ × ٣٠ث</span>
+    </div>
+
+    <div class="section-title">ظهر خفيف</div>
+    <div class="exercise-row">
+      <div class="ex-left">
+        <div class="ex-icon">💪</div>
+        <div><div class="ex-name">Lat Pulldown</div><div class="ex-note">سحب الكابل للأسفل — ظهر بدون مبالغة</div></div>
+      </div>
+      <span class="ex-sets">٣ × ١٢</span>
+    </div>
+    <div class="tip-box">
+      <strong>💡 نصيحة اليوم</strong>
+      يوم اللياقة مهم مثل يوم العضلات — يحرق دهون الجسم كله بما فيها البطن
+    </div>
+  </div>
+</div>
+
+<!-- REST DAY 1 -->
+<div class="rest-card">
+  <div class="rest-icon">😴</div>
+  <h3>الأربعاء — راحة نشطة</h3>
+  <p>مشي خفيف ٢٠-٣٠ دقيقة أو سباحة — العضلات تبني نفسها وقت الراحة</p>
+</div>
+
+<!-- DAY 4 -->
+<div class="day-card d4">
+  <div class="day-header" onclick="toggle(this)">
+    <div class="day-left">
+      <div class="day-num">٤</div>
+      <div class="day-info">
+        <h3>الخميس — قلوتس + Core</h3>
+        <p>تكثيف القلوتس مع بطن</p>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <span class="day-badge">٦٥ د</span>
+      <span class="arrow">▾</span>
+    </div>
+  </div>
+  <div class="day-body">
+    <div class="warm-row">🔥 إحماء — Glute Bridges × ٢٠ تكرار</div>
+
+    <div class="section-title">قلوتس متقدم</div>
+    <div class="exercise-row">
+      <div class="ex-left">
+        <div class="ex-icon">🍑</div>
+        <div><div class="ex-name">Romanian Deadlift</div><div class="ex-note">شد الحديدة — قلوتس + ظهر سفلي</div></div>
+      </div>
+      <span class="ex-sets">٤ × ١٢</span>
+    </div>
+    <div class="exercise-row">
+      <div class="ex-left">
+        <div class="ex-icon">🦶</div>
+        <div><div class="ex-name">Step Ups</div><div class="ex-note">صعود الدرجة بدمبل — قلوتس ممتاز</div></div>
+      </div>
+      <span class="ex-sets">٣ × ١٢</span>
+    </div>
+    <div class="exercise-row">
+      <div class="ex-left">
+        <div class="ex-icon">🦿</div>
+        <div><div class="ex-name">Cable Kickback</div><div class="ex-note">ركلة الكابل للخلف</div></div>
+      </div>
+      <span class="ex-sets">٣ × ١٥</span>
+    </div>
+
+    <div class="section-title">Core + بطن سفلية</div>
+    <div class="exercise-row">
+      <div class="ex-left">
+        <div class="ex-icon">🐛</div>
+        <div><div class="ex-name">Dead Bug</div><div class="ex-note">الخنفساء الميتة</div></div>
+      </div>
+      <span class="ex-sets">٣ × ١٢</span>
+    </div>
+    <div class="exercise-row">
+      <div class="ex-left">
+        <div class="ex-icon">⏱️</div>
+        <div><div class="ex-name">Side Plank</div><div class="ex-note">بلانك جانبي — الجانبين</div></div>
+      </div>
+      <span class="ex-sets">٣ × ٢٠ث</span>
+    </div>
+    <div class="exercise-row">
+      <div class="ex-left">
+        <div class="ex-icon">⬆️</div>
+        <div><div class="ex-name">Leg Raises</div><div class="ex-note">رفع الأرجل</div></div>
+      </div>
+      <span class="ex-sets">٣ × ١٢</span>
+    </div>
+
+    <div class="section-title">كارديو</div>
+    <div class="exercise-row">
+      <div class="ex-left">
+        <div class="ex-icon">🚶</div>
+        <div><div class="ex-name">Incline Treadmill</div><div class="ex-note">مشي بميل</div></div>
+      </div>
+      <span class="ex-sets">٢٠ د</span>
+    </div>
+    <div class="tip-box">
+      <strong>💡 نصيحة اليوم</strong>
+      Romanian Deadlift يحتاج شكل صح — شاهدي فيديو قبل ما تبدي
+    </div>
+  </div>
+</div>
+
+<!-- DAY 5 -->
+<div class="day-card d5">
+  <div class="day-header" onclick="toggle(this)">
+    <div class="day-left">
+      <div class="day-num">٥</div>
+      <div class="day-info">
+        <h3>الجمعة — Full Body خفيف</h3>
+        <p>جسم كامل بتركيز خفيف + كارديو</p>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <span class="day-badge">٦٠ د</span>
+      <span class="arrow">▾</span>
+    </div>
+  </div>
+  <div class="day-body">
+    <div class="warm-row">🔥 إحماء — مشي ٥ دقائق</div>
+
+    <div class="section-title">جسم كامل خفيف</div>
+    <div class="exercise-row">
+      <div class="ex-left">
+        <div class="ex-icon">🧎</div>
+        <div><div class="ex-name">Goblet Squat</div><div class="ex-note">سكوات بدمبل أمامك</div></div>
+      </div>
+      <span class="ex-sets">٣ × ١٢</span>
+    </div>
+    <div class="exercise-row">
+      <div class="ex-left">
+        <div class="ex-icon">💪</div>
+        <div><div class="ex-name">Dumbbell Row</div><div class="ex-note">سحب الدمبل — ظهر خفيف</div></div>
+      </div>
+      <span class="ex-sets">٣ × ١٢</span>
+    </div>
+    <div class="exercise-row">
+      <div class="ex-left">
+        <div class="ex-icon">🤸</div>
+        <div><div class="ex-name">Shoulder Press</div><div class="ex-note">ضغط الكتف — دمبل خفيف فقط</div></div>
+      </div>
+      <span class="ex-sets">٢ × ١٢</span>
+    </div>
+
+    <div class="section-title">بطن — إنهاء الأسبوع</div>
+    <div class="exercise-row">
+      <div class="ex-left">
+        <div class="ex-icon">🔄</div>
+        <div><div class="ex-name">Reverse Crunch</div><div class="ex-note">كرانش عكسي</div></div>
+      </div>
+      <span class="ex-sets">٣ × ١٥</span>
+    </div>
+    <div class="exercise-row">
+      <div class="ex-left">
+        <div class="ex-icon">⏱️</div>
+        <div><div class="ex-name">Plank</div><div class="ex-note">بلانك — أطول ما تقدرين</div></div>
+      </div>
+      <span class="ex-sets">٣ × Max</span>
+    </div>
+
+    <div class="section-title">كارديو ختامي</div>
+    <div class="exercise-row">
+      <div class="ex-left">
+        <div class="ex-icon">🚴</div>
+        <div><div class="ex-name">Bike أو Elliptical</div><div class="ex-note">اختاري اللي تحبينه</div></div>
+      </div>
+      <span class="ex-sets">٢٥ د</span>
+    </div>
+    <div class="tip-box">
+      <strong>💡 نصيحة اليوم</strong>
+      يوم الجمعة خففي الوزن — جسمك يحتاج يتعافى قبل الراحة
+    </div>
+  </div>
+</div>
+
+<!-- REST DAY 2 -->
+<div class="rest-card">
+  <div class="rest-icon">🌙</div>
+  <h3>السبت — راحة كاملة</h3>
+  <p>راحة تامة — النوم الكافي والأكل الصح يكملان عمل التمارين</p>
+</div>
+
+<!-- Notes -->
+<div class="week-note">
+  <h3>⭐ نصايح عامة للجدول</h3>
+  <div class="note-item"><div class="note-dot"></div>ابدي بأوزان خفيفة أول شهر حتى تتعلمين الشكل الصح</div>
+  <div class="note-item"><div class="note-dot"></div>راحة دقيقة بين كل سيت</div>
+  <div class="note-item"><div class="note-dot"></div>اشربي ماء قبل وأثناء وبعد التمرين</div>
+  <div class="note-item"><div class="note-dot"></div>النتائج تبدأ تظهر بعد ٤-٦ أسابيع من الانتظام</div>
+  <div class="note-item"><div class="note-dot"></div>الأكل مهم مثل التمرين — البروتين ضروري بعد الجلسة</div>
+  <div class="note-item"><div class="note-dot"></div>لو حسيتي بألم حاد وقفي فوراً وما تكملي</div>
+</div>
+
+<script>
+  function toggle(el) {
+    const card = el.closest('.day-card');
+    card.classList.toggle('open');
+  }
+</script>
+
+</body>
+</html>
